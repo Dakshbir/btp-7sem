@@ -154,6 +154,47 @@ except ImportError:
         return ""
 
 
+# Longer queries than this are condensed to search terms before retrieval.
+SEARCH_QUERY_MAX_WORDS = 12
+_search_query_cache = {}
+
+
+def needs_search_terms(question):
+    return len(question.split()) > SEARCH_QUERY_MAX_WORDS
+
+
+def make_search_query(question):
+    """Condenses a long case description into a few search terms. PubMed
+    requires every term to match, so searching on a whole vignette returns
+    nothing. Cached, so each question costs at most one call per process.
+    Returns "" (so no evidence is shown) if no terms can be produced:
+    searching on the full text returns papers matched on words like the
+    patient's age, which is worse than citing nothing."""
+    if not needs_search_terms(question):
+        return question
+    if question in _search_query_cache:
+        return _search_query_cache[question]
+    instruction = "You write short literature search queries for medical cases."
+    try:
+        reply = Agent(instruction=instruction, role='search', model_info=FAST_MODEL).chat(
+            f"{instruction}\n\nCase:\n{question}\n\n"
+            "Give the 2 to 4 words that best name the main clinical topic, most important "
+            "first, for a PubMed search. Reply with the words only, on one line.",
+            temperature=0.0,
+            # Reasoning models spend this budget on thinking first; at the
+            # default cap, long cases came back as an empty reply.
+            max_tokens=3000,
+        )
+        lines = [line for line in reply.strip().splitlines() if line.strip()]
+        terms = " ".join(re.findall(r"[A-Za-z0-9\-]+", lines[-1])[:4])
+    except Exception:
+        return ""
+    if not terms:
+        return ""
+    _search_query_cache[question] = terms
+    return terms
+
+
 def get_rag_evidence_and_citations(query, use_rag, k=3):
     """Returns (evidence_text_for_prompt_injection, structured_citations).
     Both come from a single retrieval call (rag.py caches by (query, k)), so
@@ -169,7 +210,11 @@ def get_rag_evidence_and_citations(query, use_rag, k=3):
     # question for retrieval purposes.
     query = re.split(r'\bOptions:\s*', query)[0]
     try:
-        structured = _rag_retrieve_structured(query, k=k)
+        terms = make_search_query(query.strip())
+        structured = _rag_retrieve_structured(terms, k=k)
+        # Still too narrow: retry on the two most important terms.
+        if not structured and len(terms.split()) > 2:
+            structured = _rag_retrieve_structured(" ".join(terms.split()[:2]), k=k)
         text = _rag_format_evidence([item['display'] for item in structured])
         return text, structured
     except Exception:
@@ -364,12 +409,15 @@ class Agent:
                     self.messages.append({"role": "user", "content": exampler['question']})
                     self.messages.append({"role": "assistant", "content": exampler['answer'] + "\n\n" + exampler['reason']})
 
-    def chat(self, message, img_path=None, chat_mode=True):
+    def chat(self, message, img_path=None, chat_mode=True, temperature=None, max_tokens=None):
+        """temperature=None keeps the model's default. Pass 0.0 for utility
+        calls (triage, search terms) that should be as repeatable as possible."""
+        sampling = {} if temperature is None else {'temperature': temperature}
         if _is_gemini(self.model_info):
             content = [message, _load_image(img_path)] if img_path else message
 
             def _send():
-                response = self._chat.send_message(content, stream=True, request_options={'timeout': GEMINI_TIMEOUT_SECONDS})
+                response = self._chat.send_message(content, stream=True, generation_config=sampling or None, request_options={'timeout': GEMINI_TIMEOUT_SECONDS})
                 responses = ""
                 for chunk in response:
                     responses += chunk.text + "\n"
@@ -389,7 +437,8 @@ class Agent:
                 response = _with_retry(lambda: self.client.chat.completions.create(
                     model=self.model_info,
                     messages=self.messages,
-                    max_tokens=MAX_RESPONSE_TOKENS,
+                    max_tokens=max_tokens or MAX_RESPONSE_TOKENS,
+                    **sampling,
                 ))
                 content = response.choices[0].message.content
             except (RateLimitError, APIConnectionError, APIStatusError) as e:
@@ -617,7 +666,9 @@ def create_question(sample, dataset):
         options = []
         for k, v in sample['options'].items():
             options.append("({}) {}".format(k, v))
-        random.shuffle(options)
+        # Seeded by the question text, so every run and every approach being
+        # compared sees the options in the same order.
+        random.Random(sample['question']).shuffle(options)
         question += " ".join(options)
         return question, img_path
 

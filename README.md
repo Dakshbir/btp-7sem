@@ -154,6 +154,43 @@ confident" mean "correct ~80% of the time"?):
 
 <br>
 
+## Adaptive specialist router
+
+An alternative to the MDAgents tiers: a fixed set of specialists (GP,
+Cardiology, Endocrinology, Pharmacy), consulted until their weighted
+consensus is strong enough. Handles multiple-choice and yes/no/maybe
+questions only. See `router.py`.
+
+```bash
+~$ python main.py --dataset medqa --difficulty router --num_samples 5
+~$ python evaluate_routing.py              # keyword triage, no API calls
+~$ python evaluate_routing.py --triage llm
+~$ python -m unittest discover -s tests
+```
+
+The labels in `dataset/routing_cases.jsonl` are unreviewed drafts.
+
+For a free-text complaint (urgency, likely condition, advice):
+
+```bash
+~$ python recommend.py "I get chest pain when I climb stairs"
+```
+
+<br>
+
+## Speech intake
+
+Audio or text to a patient record, confirmed by the patient. See `speech.py`
+and `extraction.py`. Audio goes to Groq and spoken text to Google, so use only
+made-up or consented recordings.
+
+```bash
+~$ python intake.py recording.m4a
+~$ python intake.py --text "I am 62, I take metformin and my chest feels heavy"
+```
+
+<br>
+
 ## Interactive Demo
 
 For a single-case, step-by-step walkthrough (complexity check → recruitment

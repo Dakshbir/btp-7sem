@@ -1,0 +1,40 @@
+{"id": "r001", "case": "I get a squeezing pain in my chest when I climb stairs and it goes away when I rest.", "expected": ["cardiology"], "reviewed": false}
+{"id": "r002", "case": "My heart suddenly starts racing and fluttering, and twice I nearly fainted.", "expected": ["cardiology"], "reviewed": false}
+{"id": "r003", "case": "I cannot lie flat at night without getting breathless and my ankles have swollen up.", "expected": ["cardiology"], "reviewed": false}
+{"id": "r004", "case": "A 61-year-old man has crushing central chest pain spreading to the left arm with sweating.", "expected": ["cardiology"], "reviewed": false}
+{"id": "r005", "case": "A new murmur is heard in a woman with fever and a history of valve replacement.", "expected": ["cardiology"], "reviewed": false}
+{"id": "r006", "case": "My home blood pressure readings have stayed around 170 over 100 for two weeks.", "expected": ["cardiology"], "reviewed": false}
+{"id": "r007", "case": "I have been very thirsty, passing urine all the time and losing weight.", "expected": ["endocrinology"], "reviewed": false}
+{"id": "r008", "case": "I feel cold all the time, have gained weight and my hair is thinning.", "expected": ["endocrinology"], "reviewed": false}
+{"id": "r009", "case": "There is a swelling in my neck, my hands shake and I cannot tolerate heat.", "expected": ["endocrinology"], "reviewed": false}
+{"id": "r010", "case": "A woman has a round face, purple stretch marks, central weight gain and easy bruising.", "expected": ["endocrinology"], "reviewed": false}
+{"id": "r011", "case": "A man has darkening of the skin, fatigue, salt craving and dizziness on standing.", "expected": ["endocrinology"], "reviewed": false}
+{"id": "r012", "case": "My HbA1c has risen to 9.4 percent over the last six months.", "expected": ["endocrinology"], "reviewed": false}
+{"id": "r013", "case": "Can I take ibuprofen along with my blood thinner?", "expected": ["pharmacy"], "reviewed": false}
+{"id": "r014", "case": "I accidentally took a double dose of my sleeping tablet last night.", "expected": ["pharmacy"], "reviewed": false}
+{"id": "r015", "case": "Since starting a new antibiotic I have developed an itchy rash.", "expected": ["pharmacy"], "reviewed": false}
+{"id": "r016", "case": "What is the mechanism of action of proton pump inhibitors?", "expected": ["pharmacy"], "reviewed": false}
+{"id": "r017", "case": "Which medicines should be avoided during the first trimester of pregnancy?", "expected": ["pharmacy"], "reviewed": false}
+{"id": "r018", "case": "My muscles ache badly since the doctor started me on a cholesterol medicine.", "expected": ["pharmacy"], "reviewed": false}
+{"id": "r019", "case": "A diabetic patient on insulin has chest pain and breathlessness.", "expected": ["cardiology", "endocrinology"], "reviewed": false}
+{"id": "r020", "case": "A man with atrial fibrillation on warfarin is prescribed a new antibiotic. What interaction matters?", "expected": ["cardiology", "pharmacy"], "reviewed": false}
+{"id": "r021", "case": "I take metformin and my sugar is still high. Should the dose change?", "expected": ["endocrinology", "pharmacy"], "reviewed": false}
+{"id": "r022", "case": "A patient on amiodarone for arrhythmia develops weight gain and a low thyroid level.", "expected": ["cardiology", "endocrinology", "pharmacy"], "reviewed": false}
+{"id": "r023", "case": "My ankles swelled after I started a new blood pressure tablet.", "expected": ["cardiology", "pharmacy"], "reviewed": false}
+{"id": "r024", "case": "A patient with heart failure and type 2 diabetes needs a glucose-lowering drug.", "expected": ["cardiology", "endocrinology", "pharmacy"], "reviewed": false}
+{"id": "r025", "case": "Which diabetes medicine is safest after a recent heart attack?", "expected": ["cardiology", "endocrinology", "pharmacy"], "reviewed": false}
+{"id": "r026", "case": "A young man with thyroid storm has a heart rate of 160.", "expected": ["cardiology", "endocrinology"], "reviewed": false}
+{"id": "r027", "case": "After long-term steroid tablets I stopped suddenly and now feel faint and weak.", "expected": ["endocrinology", "pharmacy"], "reviewed": false}
+{"id": "r028", "case": "I have had a runny nose, sore throat and mild fever for two days.", "expected": [], "reviewed": false}
+{"id": "r029", "case": "My lower back hurts after lifting a heavy box yesterday.", "expected": [], "reviewed": false}
+{"id": "r030", "case": "I have had loose stools and stomach cramps since eating outside.", "expected": [], "reviewed": false}
+{"id": "r031", "case": "A child has an itchy rash with small blisters spreading over the trunk.", "expected": [], "reviewed": false}
+{"id": "r032", "case": "I have a throbbing headache on one side with nausea, a few times a month.", "expected": [], "reviewed": false}
+{"id": "r033", "case": "My knee has been swollen and painful since I twisted it playing football.", "expected": [], "reviewed": false}
+{"id": "r034", "case": "I have had a dry cough for three weeks after a cold.", "expected": [], "reviewed": false}
+{"id": "r035", "case": "My eyes are red, watery and itchy every spring.", "expected": [], "reviewed": false}
+{"id": "r036", "case": "I feel low, cannot sleep and have lost interest in things.", "expected": [], "reviewed": false}
+{"id": "r037", "case": "It burns when I pass urine and I need to go often.", "expected": [], "reviewed": false}
+{"id": "r038", "case": "A 20-year-old has drooping eyelids and double vision that worsen through the day.", "expected": [], "reviewed": false}
+{"id": "r039", "case": "My sugar dropped and I became sweaty and confused after my usual injection.", "expected": ["endocrinology", "pharmacy"], "reviewed": false}
+{"id": "r040", "case": "I get dizzy when standing since my water tablet was increased.", "expected": ["cardiology", "pharmacy"], "reviewed": false}

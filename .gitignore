@@ -6,3 +6,6 @@ venv/
 *.log
 benchmark_logs/
 calibration_reliability.png
+
+patient*.json
+*.mp3

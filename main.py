@@ -19,6 +19,7 @@ from utils import (
     _extract_answer_letter, _extract_yes_no_maybe, process_basic_query,
     process_intermediate_query, process_advanced_query
 )
+from router import process_router_query
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--dataset', type=str, default='medqa')
@@ -33,6 +34,14 @@ parser.add_argument('--num_rounds', type=int, default=5,
                      help="Max debate rounds in the moderate/MDT path. Agents will keep 'wanting to talk' to affirm agreement, not just to resolve disagreement, so this can get expensive - lower it (e.g. 2-3) for cost-bounded runs.")
 parser.add_argument('--num_turns', type=int, default=5,
                      help="Max turns per round in the moderate/MDT path. See --num_rounds.")
+parser.add_argument('--triage', choices=['llm', 'keyword'], default='llm',
+                     help="--difficulty router: how specialist relevance is scored.")
+parser.add_argument('--max_specialists', type=int, default=4,
+                     help="--difficulty router: most specialists to consult.")
+parser.add_argument('--support_threshold', type=float, default=0.75,
+                     help="--difficulty router: weighted agreement needed to stop.")
+parser.add_argument('--confidence_threshold', type=float, default=0.6,
+                     help="--difficulty router: consensus confidence needed to stop.")
 args = parser.parse_args()
 
 # NOTE: these must match the actual data/<dataset>/ directory names (no
@@ -117,7 +126,10 @@ for no, sample in enumerate(tqdm(test_qa)):
 
         print(f"difficulty: {difficulty}")
 
-        if difficulty == 'basic':
+        if difficulty == 'router':
+            valid_answers = list(sample['options']) if sample.get('options') else ['yes', 'no', 'maybe']
+            final_decision = process_router_query(question, args.model, args, valid_answers, img_path=img_path)
+        elif difficulty == 'basic':
             final_decision = process_basic_query(question, examplers, args.model, args, img_path=img_path)
         elif difficulty == 'intermediate':
             final_decision = process_intermediate_query(question, examplers, args.model, args, img_path=img_path)

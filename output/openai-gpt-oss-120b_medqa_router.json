@@ -1,0 +1,238 @@
+{
+    "dataset": "medqa",
+    "model": "openai/gpt-oss-120b",
+    "difficulty": "router",
+    "use_rag": true,
+    "use_moderator_review": true,
+    "accuracy": 0.6666666666666666,
+    "num_correct": 2,
+    "num_graded": 3,
+    "num_failed": 0,
+    "results": [
+        {
+            "question": "A junior orthopaedic surgery resident is completing a carpal tunnel repair with the department chairman as the attending physician. During the case, the resident inadvertently cuts a flexor tendon. The tendon is repaired without complication. The attending tells the resident that the patient will do fine, and there is no need to report this minor complication that will not harm the patient, as he does not want to make the patient worry unnecessarily. He tells the resident to leave this complication out of the operative report. Which of the following is the correct next action for the resident to take? Options: (D) Refuse to dictate the operative report (B) Tell the attending that he cannot fail to disclose this mistake (C) Report the physician to the ethics committee (A) Disclose the error to the patient and put it in the operative report",
+            "expected": "B",
+            "predicted": "A",
+            "correct": false,
+            "confidence": 0.9785839416058395,
+            "options": {
+                "A": "Disclose the error to the patient and put it in the operative report",
+                "B": "Tell the attending that he cannot fail to disclose this mistake",
+                "C": "Report the physician to the ethics committee",
+                "D": "Refuse to dictate the operative report"
+            },
+            "response": {
+                "answer": "Answer: (A)",
+                "explanation": {
+                    "answer": "A",
+                    "confidence": 0.9785839416058395,
+                    "confidence_detail": {
+                        "winner": "A",
+                        "support": 1.0,
+                        "confidence": 0.9785839416058395,
+                        "votes": {
+                            "A": 0.6849999999999999
+                        },
+                        "n": 2,
+                        "unanimous": true,
+                        "dissent": []
+                    },
+                    "reasoning": "[General Physician] Answer: (A)  \nConfidence: 98  \nReason: As a physician, the resident has an ethical and legal duty to be truthful in the operative note and to disclose any intra\u2011operative complication to the patient, regardless of perceived severity, to maintain honesty, patient autonomy, and professional integrity. Hiding the error would violate ethical standards and risk future liability.\n\n[Cardiologist] Answer: (A)  \nConfidence: 97  \nReason: Ethical and legal standards require full disclosure of intraoperative complications to the patient and accurate documentation in the operative report, regardless of perceived severity; failing to do so would compromise honesty, patient autonomy, and institutional integrity.",
+                    "evidence": [],
+                    "specialist_attribution": [
+                        {
+                            "role": "General Physician",
+                            "opinion": "Answer: (A)  \nConfidence: 98  \nReason: As a physician, the resident has an ethical and legal duty to be truthful in the operative note and to disclose any intra\u2011operative complication to the patient, regardless of perceived severity, to maintain honesty, patient autonomy, and professional integrity. Hiding the error would violate ethical standards and risk future liability.",
+                            "relevance": 0.6,
+                            "self_confidence": 0.98,
+                            "agreed_with_final": true
+                        },
+                        {
+                            "role": "Cardiologist",
+                            "opinion": "Answer: (A)  \nConfidence: 97  \nReason: Ethical and legal standards require full disclosure of intraoperative complications to the patient and accurate documentation in the operative report, regardless of perceived severity; failing to do so would compromise honesty, patient autonomy, and institutional integrity.",
+                            "relevance": 0.0,
+                            "self_confidence": 0.97,
+                            "agreed_with_final": true
+                        }
+                    ],
+                    "complexity": "router",
+                    "consensus_reached": true,
+                    "dissent": [],
+                    "needs_human_review": false,
+                    "routing": {
+                        "relevance": {
+                            "gp": 0.6,
+                            "cardiology": 0.0,
+                            "endocrinology": 0.0,
+                            "pharmacy": 0.0
+                        },
+                        "trace": [
+                            {
+                                "action": "start",
+                                "specialists": [
+                                    "gp",
+                                    "cardiology"
+                                ],
+                                "winner": "A",
+                                "support": 1.0,
+                                "confidence": 0.9785839416058395
+                            }
+                        ],
+                        "llm_calls": 3
+                    }
+                }
+            },
+            "difficulty": "router"
+        },
+        {
+            "question": "A 67-year-old man with transitional cell carcinoma of the bladder comes to the physician because of a 2-day history of ringing sensation in his ear. He received this first course of neoadjuvant chemotherapy 1 week ago. Pure tone audiometry shows a sensorineural hearing loss of 45 dB. The expected beneficial effect of the drug that caused this patient's symptoms is most likely due to which of the following actions? Options: (D) Cross-linking of DNA (B) Hyperstabilization of microtubules (C) Generation of free radicals (A) Inhibition of proteasome",
+            "expected": "D",
+            "predicted": "D",
+            "correct": true,
+            "confidence": 0.9354010695187165,
+            "options": {
+                "A": "Inhibition of proteasome",
+                "B": "Hyperstabilization of microtubules",
+                "C": "Generation of free radicals",
+                "D": "Cross-linking of DNA"
+            },
+            "response": {
+                "answer": "Answer: (D)",
+                "explanation": {
+                    "answer": "D",
+                    "confidence": 0.9354010695187165,
+                    "confidence_detail": {
+                        "winner": "D",
+                        "support": 1.0,
+                        "confidence": 0.9354010695187165,
+                        "votes": {
+                            "D": 1.496
+                        },
+                        "n": 2,
+                        "unanimous": true,
+                        "dissent": []
+                    },
+                    "reasoning": "[General Physician] Answer: (D)  \nConfidence: 96  \nReason: Cisplatin, commonly used as neoadjuvant chemotherapy for transitional cell carcinoma of the bladder, causes ototoxicity leading to sensorineural hearing loss. Its anticancer effect is due to formation of DNA cross\u2011links that prevent replication and transcription.\n\n[Clinical Pharmacist] Answer: (D)  \nConfidence: 92  \nReason: The ototoxicity (sensorineural hearing loss) is characteristic of cisplatin, a common neoadjuvant agent for transitional cell carcinoma of the bladder. Cisplatin\u2019s antitumor activity derives primarily from forming DNA cross\u2011links that inhibit DNA replication and trigger apoptosis.",
+                    "evidence": [],
+                    "specialist_attribution": [
+                        {
+                            "role": "General Physician",
+                            "opinion": "Answer: (D)  \nConfidence: 96  \nReason: Cisplatin, commonly used as neoadjuvant chemotherapy for transitional cell carcinoma of the bladder, causes ototoxicity leading to sensorineural hearing loss. Its anticancer effect is due to formation of DNA cross\u2011links that prevent replication and transcription.",
+                            "relevance": 0.6,
+                            "self_confidence": 0.96,
+                            "agreed_with_final": true
+                        },
+                        {
+                            "role": "Clinical Pharmacist",
+                            "opinion": "Answer: (D)  \nConfidence: 92  \nReason: The ototoxicity (sensorineural hearing loss) is characteristic of cisplatin, a common neoadjuvant agent for transitional cell carcinoma of the bladder. Cisplatin\u2019s antitumor activity derives primarily from forming DNA cross\u2011links that inhibit DNA replication and trigger apoptosis.",
+                            "relevance": 1.0,
+                            "self_confidence": 0.92,
+                            "agreed_with_final": true
+                        }
+                    ],
+                    "complexity": "router",
+                    "consensus_reached": true,
+                    "dissent": [],
+                    "needs_human_review": false,
+                    "routing": {
+                        "relevance": {
+                            "gp": 0.6,
+                            "cardiology": 0.0,
+                            "endocrinology": 0.0,
+                            "pharmacy": 1.0
+                        },
+                        "trace": [
+                            {
+                                "action": "start",
+                                "specialists": [
+                                    "gp",
+                                    "pharmacy"
+                                ],
+                                "winner": "D",
+                                "support": 1.0,
+                                "confidence": 0.9354010695187165
+                            }
+                        ],
+                        "llm_calls": 3
+                    }
+                }
+            },
+            "difficulty": "router"
+        },
+        {
+            "question": "Two weeks after undergoing an emergency cardiac catherization with stenting for unstable angina pectoris, a 61-year-old man has decreased urinary output and malaise. He has type 2 diabetes mellitus and osteoarthritis of the hips. Prior to admission, his medications were insulin and naproxen. He was also started on aspirin, clopidogrel, and metoprolol after the coronary intervention. His temperature is 38\u00b0C (100.4\u00b0F), pulse is 93/min, and blood pressure is 125/85 mm Hg. Examination shows mottled, reticulated purplish discoloration of the feet. Laboratory studies show:\nHemoglobin count 14 g/dL\nLeukocyte count 16,400/mm3\nSegmented neutrophils 56%\nEosinophils 11%\nLymphocytes 31%\nMonocytes 2%\nPlatelet count 260,000/mm3\nErythrocyte sedimentation rate 68 mm/h\nSerum\nUrea nitrogen 25 mg/dL\nCreatinine 4.2 mg/dL\nRenal biopsy shows intravascular spindle-shaped vacuoles. Which of the following is the most likely cause of this patient's symptoms?\" Options: (C) Eosinophilic granulomatosis with polyangiitis (D) Polyarteritis nodosa (B) Cholesterol embolization (A) Renal papillary necrosis",
+            "expected": "B",
+            "predicted": "B",
+            "correct": true,
+            "confidence": 0.9537745740498035,
+            "options": {
+                "A": "Renal papillary necrosis",
+                "B": "Cholesterol embolization",
+                "C": "Eosinophilic granulomatosis with polyangiitis",
+                "D": "Polyarteritis nodosa"
+            },
+            "response": {
+                "answer": "Answer: (B)",
+                "explanation": {
+                    "answer": "B",
+                    "confidence": 0.9537745740498035,
+                    "confidence_detail": {
+                        "winner": "B",
+                        "support": 1.0,
+                        "confidence": 0.9537745740498035,
+                        "votes": {
+                            "B": 1.5259999999999998
+                        },
+                        "n": 2,
+                        "unanimous": true,
+                        "dissent": []
+                    },
+                    "reasoning": "[General Physician] Answer: (B)  \nConfidence: 96  \nReason: The patient\u2019s recent arterial catheterization, acute renal failure with eosinophilia, fever, livedo reticularis, and biopsy showing intravascular cholesterol clefts (spindle\u2011shaped vacuoles) are classic for cholesterol (athero) embolization. Other options do not fit the procedural trigger and characteristic skin and laboratory findings.\n\n[Cardiologist] Answer: (B)  \nConfidence: 95  \nReason: The patient\u2019s recent arterial catheterization, acute renal failure, eosinophilia, fever, and livedo reticularis are classic for cholesterol (athero\u2011) embolization. The renal biopsy showing intravascular spindle\u2011shaped vacuoles (cholesterol clefts) confirms this diagnosis.",
+                    "evidence": [],
+                    "specialist_attribution": [
+                        {
+                            "role": "General Physician",
+                            "opinion": "Answer: (B)  \nConfidence: 96  \nReason: The patient\u2019s recent arterial catheterization, acute renal failure with eosinophilia, fever, livedo reticularis, and biopsy showing intravascular cholesterol clefts (spindle\u2011shaped vacuoles) are classic for cholesterol (athero) embolization. Other options do not fit the procedural trigger and characteristic skin and laboratory findings.",
+                            "relevance": 0.6,
+                            "self_confidence": 0.96,
+                            "agreed_with_final": true
+                        },
+                        {
+                            "role": "Cardiologist",
+                            "opinion": "Answer: (B)  \nConfidence: 95  \nReason: The patient\u2019s recent arterial catheterization, acute renal failure, eosinophilia, fever, and livedo reticularis are classic for cholesterol (athero\u2011) embolization. The renal biopsy showing intravascular spindle\u2011shaped vacuoles (cholesterol clefts) confirms this diagnosis.",
+                            "relevance": 1.0,
+                            "self_confidence": 0.95,
+                            "agreed_with_final": true
+                        }
+                    ],
+                    "complexity": "router",
+                    "consensus_reached": true,
+                    "dissent": [],
+                    "needs_human_review": false,
+                    "routing": {
+                        "relevance": {
+                            "gp": 0.6,
+                            "cardiology": 1.0,
+                            "endocrinology": 0.2,
+                            "pharmacy": 0.8
+                        },
+                        "trace": [
+                            {
+                                "action": "start",
+                                "specialists": [
+                                    "gp",
+                                    "cardiology"
+                                ],
+                                "winner": "B",
+                                "support": 1.0,
+                                "confidence": 0.9537745740498035
+                            }
+                        ],
+                        "llm_calls": 3
+                    }
+                }
+            },
+            "difficulty": "router"
+        }
+    ]
+}
