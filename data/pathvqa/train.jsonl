@@ -1,0 +1,10 @@
+{"question": "is embolus derived from a lower-extremity deep venous thrombus lodged in a pulmonary artery branch?", "options": null, "answer": "yes", "image_path": "images/train_000.jpg"}
+{"question": "is normal palmar creases present?", "options": null, "answer": "no", "image_path": "images/train_001.jpg"}
+{"question": "does this image show excellent photo typical adenocarcinoma extending through muscularis to serosa?", "options": null, "answer": "yes", "image_path": "images/train_002.jpg"}
+{"question": "does typical tuberculous exudate show excellent photo typical adenocarcinoma extending through muscularis to serosa?", "options": null, "answer": "no", "image_path": "images/train_003.jpg"}
+{"question": "is gastrointestinal present?", "options": null, "answer": "yes", "image_path": "images/train_004.jpg"}
+{"question": "is hyperplasia without atypia characterized by nests of closely packed glands?", "options": null, "answer": "yes", "image_path": "images/train_005.jpg"}
+{"question": "is mucoepidermoid carcinoma present?", "options": null, "answer": "no", "image_path": "images/train_006.jpg"}
+{"question": "is colon present?", "options": null, "answer": "yes", "image_path": "images/train_007.jpg"}
+{"question": "is edema present?", "options": null, "answer": "no", "image_path": "images/train_008.jpg"}
+{"question": "does this image show typical infiltrating adenocarcinoma?", "options": null, "answer": "yes", "image_path": "images/train_009.jpg"}
