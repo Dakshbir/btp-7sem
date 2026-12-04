@@ -1,0 +1,33 @@
+flowchart TD
+    A["Clinical Query / Patient State"] --> B{"Complexity Classifier<br/>(single LLM call, rubric-based)"}
+
+    B -->|Basic| C["BASIC PATH<br/>1 generalist agent answers directly"]
+    B -->|Intermediate| D["INTERMEDIATE PATH<br/>~5 experts recruited per question<br/>debate rounds + consensus check"]
+    B -->|Advanced| E["ADVANCED PATH<br/>3 multidisciplinary teams<br/>(incl. IAT + FRDT), run in sequence"]
+
+    C --> F["Moderator:<br/>Final Decision + Confidence Scoring"]
+    D --> F
+    E --> F
+
+    F --> G["Explainable Recommendation<br/>Answer + Confidence + Reasoning +<br/>Cited Evidence + Specialist Attribution"]
+
+    R["Lightweight RAG<br/>(PubMed + Wikipedia, live retrieval)"] -.->|evidence injected into prompts| C
+    R -.-> D
+    R -.-> E
+
+    subgraph DT["Digital Twin Module"]
+        direction TB
+        H["PatientState<br/>(structured object)"] --> I["render_state_as_context()<br/>serialize to plain text"]
+        I --> J["Shared Infrastructure<br/>Agent class + consensus_confidence()"]
+        J --> K["assess_risk() / forecast_trajectory() /<br/>explain_prediction() / rank_interventions()"]
+    end
+
+    I -.->|same text format as a query| A
+
+    classDef highlight fill:#C0504D,stroke:#8f3a37,color:#ffffff,font-weight:bold;
+    classDef path fill:#D0D8E8,stroke:#9aa8c2,color:#000000;
+    classDef twin fill:#F4F6FA,stroke:#c7d0e0,color:#000000;
+
+    class G,F highlight
+    class C,D,E path
+    class H,I,J,K twin

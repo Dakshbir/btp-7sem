@@ -1,0 +1,288 @@
+{
+  "dataset": "Path-VQA (pathology image + text visual QA, yes/no subset)",
+  "source": "flaviagiammarino/path-vqa (Hugging Face)",
+  "num_train": 10,
+  "num_test": 30,
+  "records": [
+    {
+      "question": "is embolus derived from a lower-extremity deep venous thrombus lodged in a pulmonary artery branch?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/train_000.jpg",
+      "split": "train"
+    },
+    {
+      "question": "is normal palmar creases present?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/train_001.jpg",
+      "split": "train"
+    },
+    {
+      "question": "does this image show excellent photo typical adenocarcinoma extending through muscularis to serosa?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/train_002.jpg",
+      "split": "train"
+    },
+    {
+      "question": "does typical tuberculous exudate show excellent photo typical adenocarcinoma extending through muscularis to serosa?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/train_003.jpg",
+      "split": "train"
+    },
+    {
+      "question": "is gastrointestinal present?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/train_004.jpg",
+      "split": "train"
+    },
+    {
+      "question": "is hyperplasia without atypia characterized by nests of closely packed glands?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/train_005.jpg",
+      "split": "train"
+    },
+    {
+      "question": "is mucoepidermoid carcinoma present?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/train_006.jpg",
+      "split": "train"
+    },
+    {
+      "question": "is colon present?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/train_007.jpg",
+      "split": "train"
+    },
+    {
+      "question": "is edema present?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/train_008.jpg",
+      "split": "train"
+    },
+    {
+      "question": "does this image show typical infiltrating adenocarcinoma?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/train_009.jpg",
+      "split": "train"
+    },
+    {
+      "question": "does mycobacterium avium infection in a duodenal biopsy from a patient with aids show massive intracellular macrophage infection with acid-fast organisms filamentous and pink in this acid-fast stain preparation?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_000.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does microscopy show branching papillae having flbrovascular stalk covered by a single layer of cuboidal cells having ground-glass nuclei?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_001.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does pbf show branching papillae having flbrovascular stalk covered by a single layer of cuboidal cells having ground-glass nuclei?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_002.jpg",
+      "split": "test"
+    },
+    {
+      "question": "is chematic mechanisms involved in pathogenesis of two main types of diabetes mellitus?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_003.jpg",
+      "split": "test"
+    },
+    {
+      "question": "are numbers in the illustrations involved in pathogenesis of two main types of diabetes mellitus?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_004.jpg",
+      "split": "test"
+    },
+    {
+      "question": "are there inadequate t cells to mount a granulomatous response?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_005.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does the trabecular bone forming the marrow space show trabeculae with osteoclastic activity at the margins?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_006.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does the upper dermis show trabeculae with osteoclastic activity at the margins?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_007.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does the cortical bone forming the outer shell show concentric lamellae along with osteocytic lacunae surrounding central blood vessels, while the trabecular bone forming the marrow space shows trabeculae with osteoclastic activity at the margins?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_008.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does inbox show concentric lamellae along with osteocytic lacunae surrounding central blood vessels, while the trabecular bone forming the marrow space shows trabeculae with osteoclastic activity at the margins?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_009.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does process begin as a focus of microabscess in a vascular loop in the marrow which expands to stimulate?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_010.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does photomicrograph on right under higher magnification begin as a focus of microabscess in a vascular loop in the marrow which expands to stimulate?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_011.jpg",
+      "split": "test"
+    },
+    {
+      "question": "is there beginning of reactive woven bone formation by the periosteum?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_012.jpg",
+      "split": "test"
+    },
+    {
+      "question": "is the cyst wall beginning of reactive woven bone formation by the periosteum?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_013.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does the abscess expand further causing necrosis of the cortex called sequestrum?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_014.jpg",
+      "split": "test"
+    },
+    {
+      "question": "do the alveolar walls expand further causing necrosis of the cortex called sequestrum?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_015.jpg",
+      "split": "test"
+    },
+    {
+      "question": "is the formation of viable new reactive bone surrounding the sequestrum called involucrum?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_016.jpg",
+      "split": "test"
+    },
+    {
+      "question": "is an asbestos body called involucrum?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_017.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does the extension of infection into the joint space, epiphysis and the skin produce a draining sinus?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_018.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does part of the endocervical mucosa produce a draining sinus?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_019.jpg",
+      "split": "test"
+    },
+    {
+      "question": "is the bone expanded externally due to a gelatinous tumour?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_020.jpg",
+      "split": "test"
+    },
+    {
+      "question": "is the basal layer expanded externally due to a gelatinous tumour?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_021.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does sectioned surface show lobulated mass with bluish cartilaginous hue infiltrating the soft tissues?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_022.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does the amputated head of the long bone show lobulated mass with bluish cartilaginous hue infiltrating the soft tissues?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_023.jpg",
+      "split": "test"
+    },
+    {
+      "question": "is the end of the long bone expanded in the region of epiphysis?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_024.jpg",
+      "split": "test"
+    },
+    {
+      "question": "is section from margin of amoebic ulcer expanded in the region of epiphysis?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_025.jpg",
+      "split": "test"
+    },
+    {
+      "question": "is the aorta with mild atherosclerosis composed of fibrous plaques?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_026.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does sectioned surface show circumscribed, dark tan, haemorrhagic and necrotic tumour?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_027.jpg",
+      "split": "test"
+    },
+    {
+      "question": "does the sectioned surface of rectal wall show circumscribed, dark tan, haemorrhagic and necrotic tumour?",
+      "options": null,
+      "answer": "no",
+      "image_path": "images/test_028.jpg",
+      "split": "test"
+    },
+    {
+      "question": "is the end of the long bone expanded in the region of epiphysis?",
+      "options": null,
+      "answer": "yes",
+      "image_path": "images/test_029.jpg",
+      "split": "test"
+    }
+  ]
+}
