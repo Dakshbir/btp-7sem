@@ -409,14 +409,14 @@ def build():
 
     s.append(h2("4.1 The application"))
     s.append(body(
-        "Figures 2 to 6 are screenshots of the running application for a fictional case: a 62-year-old "
-        "man with diabetes and hypertension on metformin and amlodipine, allergic to penicillin, with "
-        "one hour of heavy chest pain spreading to the left arm and sweating. The consultation shown "
+        "Figures 2 to 5 are screenshots of the running application for a fictional case typed in by "
+        "the patient: “I am 21. Since yesterday I am feeling a sore throat and a heavy stomach. I also "
+        "checked my temperature and found it to be 100 degree Fahrenheit.” The consultation shown "
         "is a real run of the system, not a mock-up."))
     s.append(figure("01_home.png", "Home screen: voice recording or typed input, progress steps, "
                     "language choice and returning-patient upload."))
-    s.append(figure("02_confirm.png", "Confirmation step: extracted facts shown as tiles. Denied "
-                    "symptoms are struck through and allergies highlighted in red."))
+    s.append(figure("02_confirm.png", "Confirmation step: extracted facts shown as tiles. The "
+                    "temperature of 100 °F was converted to 37.8 °C."))
     s.append(figure("03_advice.png", "Advice: urgency banner (colour, icon and words), plain-language "
                     "advice and the spoken reply."))
     s.append(figure("04_why.png", "Explanation: agreement, specialist opinions and why each "
@@ -425,13 +425,13 @@ def build():
     s.append(figure("07_evaluation.png", "Evaluation results page: benchmark accuracy, cost "
                     "and calibration read live from the result files.", width=5.6 * inch))
     s.append(body(
-        "In this run the cardiologist scored the highest relevance (100%), the General Physician and "
-        "cardiologist independently judged it an emergency with acute myocardial infarction, and the "
-        "router stopped without consulting further specialists. The case also shows two weaknesses: "
-        "extraction recorded the conditions in the patient's words (“sugar”, "
-        "“BP”) rather than as diabetes and hypertension, and the condition tile truncates "
-        "long names. Both are display and normalisation issues, but they illustrate why the "
-        "confirmation step is necessary."))
+        "In this run the router ranked the Gastroenterologist (80%) and General Physician (60%) as "
+        "most relevant, ahead of the Clinical Pharmacist (50%). Both consulted specialists independently "
+        "judged the case suitable for self-care with likely viral pharyngitis (100% condition agreement), "
+        "so the router stopped without escalating. The advice still lists warning signs that call for "
+        "emergency care. Two weaknesses are visible: the condition tile truncates long names, and the "
+        "advice suggests acetaminophen without the patient having been asked about allergies or other "
+        "medicines, which the confirmation step leaves to the patient to add."))
 
     s.append(h2("4.2 Results and discussion"))
     s.append(italic_bold("Accuracy, cost and calibration of the router"))
