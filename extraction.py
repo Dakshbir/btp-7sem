@@ -28,6 +28,7 @@ Rules:
 - "denied_symptoms" lists every symptom, condition or allergy the patient says they do
   NOT have (for example "no diabetes" gives "diabetes").
 - Temperature in Celsius.
+- Write every value in English, even if the patient spoke Hindi or another language.
 
 Reply with ONLY this JSON object, using null or [] for anything not stated:
 {{"age": null, "sex": null, "history": [], "medications": [], "allergies": [],
@@ -78,12 +79,28 @@ def to_patient_state(data, patient_id="patient-001", t="now"):
         medications=data["medications"],
         vitals_timeline=[{"t": t, **data["vitals"]}] if data["vitals"] else [],
         symptoms_timeline=[
-            {"t": s["since"] or t,
+            {"t": t,
              "complaint": s["complaint"] + (f" (since {s['since']})" if s["since"] else "")}
             for s in data["symptoms"]],
         notes=[f"Patient says they do not have: {', '.join(data['denied_symptoms'])}"]
         if data["denied_symptoms"] else [],
     )
+
+
+def merge_states(old, new):
+    """Adds a new visit's record to a saved one. Newer age/sex win; lists are
+    joined without duplicates; timelines and notes keep their history."""
+    def joined(a, b):
+        seen = {x.lower() for x in a}
+        return a + [x for x in b if x.lower() not in seen]
+
+    old.demographics.update(new.demographics)
+    old.history = joined(old.history, new.history)
+    old.medications = joined(old.medications, new.medications)
+    old.vitals_timeline += new.vitals_timeline
+    old.symptoms_timeline += new.symptoms_timeline
+    old.notes += new.notes
+    return old
 
 
 def extract(text, model=None, agent_factory=Agent):

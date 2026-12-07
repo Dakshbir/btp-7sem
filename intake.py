@@ -17,6 +17,11 @@ from extraction import extract, summarize, to_patient_state
 from speech import speak, transcribe
 
 
+# Hindi answers are accepted in Devanagari and in Latin script.
+YES = {"yes", "y", "haan", "han", "ha", "हाँ", "हां", "हा"}
+QUIT = {"quit", "q", "band", "बंद"}
+
+
 def confirm(text, ask=input, show=print, extractor=extract):
     """Reads the record back until the patient accepts it. A correction is
     added to what they said and everything is extracted again. Returns
@@ -25,9 +30,9 @@ def confirm(text, ask=input, show=print, extractor=extract):
         data = extractor(text)
         show("\nThis is what I understood:\n" + summarize(data))
         reply = ask("\nIs this right? (yes / type a correction / quit): ").strip()
-        if reply.lower() in ("yes", "y"):
+        if reply.lower() in YES:
             return data, text
-        if reply.lower() in ("quit", "q"):
+        if reply.lower() in QUIT:
             return None, text
         if reply:
             text += f"\nCorrection from the patient, which overrides the above: {reply}"

@@ -267,3 +267,44 @@ If you find this repository useful in your research, please cite our works:
 
 ## Contact
 Yubin Kim (ybkim95@mit.edu)
+
+## End-to-end pipeline (speech -> twin -> specialists -> speech)
+
+```bash
+python pipeline.py recording.m4a                      # English
+python pipeline.py recording.m4a --language hi        # Hindi
+python pipeline.py --text "I am 62 and my chest feels heavy" --patient patient.json
+```
+
+The patient confirms the extracted record (in their language; "yes"/"haan" accepts), then it is
+added to the saved digital twin (`--patient`, each visit dated), rendered as context and sent to
+`recommend.py`. The reply is translated for Hindi speakers, keeping drug names and numbers, and
+saved as `reply.mp3`; the full explanation goes to `report.json`. Records are stored in English.
+
+## Demo app
+
+```bash
+streamlit run app.py
+```
+
+Speak, upload or type a complaint, check and correct the extracted details, then get the
+specialists' advice with urgency, agreement, the specialists consulted, sources and a spoken
+reply. English or Hindi. Use made-up cases only.
+
+## Evaluation
+
+```bash
+# One run per approach; --resume continues after an API quota stop.
+python main.py --dataset medqa --difficulty basic --num_samples 100 --resume
+python main.py --dataset medqa --difficulty self_consistency --num_samples 100 --resume
+python main.py --dataset medqa --difficulty adaptive --num_samples 100 --num_rounds 2 --num_turns 2 --resume
+python main.py --dataset medqa --difficulty router --num_samples 100 --resume
+
+python compare_results.py output/*_medqa_*.json --baseline basic --markdown results_medqa.md
+```
+
+Every result row records the LLM calls and tokens it used. `compare_results.py` reports
+accuracy with a 95% interval, cost per question, expected calibration error before and after
+recalibration (fitted and scored on different halves), and a paired McNemar test against the
+baseline. `self_consistency` asks the same model 5 times and takes the majority
+(`--sc_samples`), so the panel approaches can be compared at similar cost.

@@ -17,7 +17,8 @@ from utils import (
     Agent, Group, parse_hierarchy, parse_group_info, setup_model,
     load_data, create_question, determine_difficulty, _is_gemini,
     _extract_answer_letter, _extract_yes_no_maybe, process_basic_query,
-    process_intermediate_query, process_advanced_query
+    process_intermediate_query, process_advanced_query, process_self_consistency_query,
+    reset_usage,
 )
 from router import process_router_query
 
@@ -42,6 +43,13 @@ parser.add_argument('--support_threshold', type=float, default=0.75,
                      help="--difficulty router: weighted agreement needed to stop.")
 parser.add_argument('--confidence_threshold', type=float, default=0.6,
                      help="--difficulty router: consensus confidence needed to stop.")
+parser.add_argument('--sc_samples', type=int, default=5,
+                     help="--difficulty self_consistency: independent answers to vote over.")
+parser.add_argument('--resume', action='store_true',
+                     help="Keep answered questions from an earlier run's output file and redo only "
+                          "the missing or failed ones (for spreading runs over days of API quota).")
+parser.add_argument('--output_tag', default='',
+                     help="Added to the output file name, to keep variants (e.g. --no-use_rag) apart.")
 args = parser.parse_args()
 
 # NOTE: these must match the actual data/<dataset>/ directory names (no
@@ -88,7 +96,7 @@ path = os.path.join(os.getcwd(), 'output')
 if not os.path.exists(path):
     os.makedirs(path)
 safe_model_name = args.model.replace('/', '-')
-output_path = os.path.join(path, f'{safe_model_name}_{args.dataset}_{args.difficulty}.json')
+output_path = os.path.join(path, f'{safe_model_name}_{args.dataset}_{args.difficulty}{args.output_tag}.json')
 
 
 def save(results, num_correct, num_graded, num_failed):
@@ -103,6 +111,7 @@ def save(results, num_correct, num_graded, num_failed):
         'num_correct': num_correct,
         'num_graded': num_graded,
         'num_failed': num_failed,
+        'usage': totals,
         'results': results,
     }
     with open(output_path, 'w') as file:
@@ -114,14 +123,30 @@ results = []
 num_correct = 0
 num_graded = 0
 num_failed = 0
+USAGE_NOW = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
+totals = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
+done = {}
+if args.resume and os.path.exists(output_path):
+    with open(output_path) as f:
+        done = {r['question']: r for r in json.load(f)['results'] if 'error' not in r}
+    print(f"[INFO] resuming: {len(done)} answered questions kept")
 for no, sample in enumerate(tqdm(test_qa)):
     if no == args.num_samples:
         break
 
     print(f"\n[INFO] no: {no}")
 
+    reset_usage()
     try:
         question, img_path = create_question(sample, args.dataset)
+        if question in done:
+            row = done[question]
+            results.append(row)
+            num_graded += 1
+            num_correct += int(row['correct'])
+            for k in totals:
+                totals[k] += (row.get('usage') or {}).get(k, 0)
+            continue
         difficulty = determine_difficulty(question, args.difficulty)
 
         print(f"difficulty: {difficulty}")
@@ -135,7 +160,12 @@ for no, sample in enumerate(tqdm(test_qa)):
             final_decision = process_intermediate_query(question, examplers, args.model, args, img_path=img_path)
         elif difficulty == 'advanced':
             final_decision = process_advanced_query(question, args.model, args, img_path=img_path)
+        elif difficulty == 'self_consistency':
+            final_decision = process_self_consistency_query(question, args.model, args, img_path=img_path)
+        else:
+            raise ValueError(f"unknown difficulty {difficulty!r}")
 
+        USAGE_NOW.update(reset_usage())
         predicted, expected, correct = grade(sample, final_decision)
         num_graded += 1
         num_correct += int(correct)
@@ -151,6 +181,7 @@ for no, sample in enumerate(tqdm(test_qa)):
             'options': sample.get('options'),
             'response': final_decision,
             'difficulty': difficulty,
+            'usage': dict(USAGE_NOW),
         })
     except Exception as e:
         # Keep going: one bad question (rate limit exhaustion, a parsing
@@ -164,8 +195,14 @@ for no, sample in enumerate(tqdm(test_qa)):
             'difficulty': None,
         })
 
+    if results:
+        if 'usage' not in results[-1]:  # failed question: count what it spent
+            results[-1]['usage'] = reset_usage()
+    for k in totals:
+        totals[k] += results[-1]['usage'][k]
     save(results, num_correct, num_graded, num_failed)
 
 accuracy = save(results, num_correct, num_graded, num_failed)
 print(f"\n[RESULT] {args.dataset}/{args.difficulty} accuracy: {num_correct}/{num_graded} = {accuracy:.1%}"
-      f" ({num_failed} failed)")
+      f" ({num_failed} failed); {totals['calls']} LLM calls, "
+      f"{totals['prompt_tokens'] + totals['completion_tokens']} tokens")

@@ -51,6 +51,27 @@ FALLBACK_GEMINI_MODEL = os.environ.get('FALLBACK_GEMINI_MODEL', 'gemini-2.5-flas
 ENSEMBLE_TEMPERATURES = [float(t) for t in os.environ.get('ENSEMBLE_TEMPERATURES', '0.0').split(',') if t.strip()]
 
 
+def _is_daily_limit(error):
+    """Groq's per-day token limit ('tokens per day (TPD)'). Retrying within
+    seconds cannot succeed, unlike the per-minute limit."""
+    return isinstance(error, RateLimitError) and 'per day' in str(error).lower()
+
+
+def describe_groq_error(error):
+    """A short, plain explanation of a failed Groq call for the app and logs."""
+    text = str(error)
+    model = re.search(r"model `([^`]+)`", text)
+    model = model.group(1) if model else "the model"
+    wait = re.search(r"try again in ([\dhms.]+)", text)
+    wait = f" Try again in about {wait.group(1).split('.')[0]}s." if wait else ""
+    if _is_daily_limit(error):
+        return (f"Groq daily token limit reached for {model}.{wait} "
+                "Switch to another model (e.g. openai/gpt-oss-20b) or wait.")
+    if isinstance(error, RateLimitError):
+        return f"Groq per-minute limit reached for {model}.{wait}"
+    return f"Groq call failed: {type(error).__name__}: {text[:200]}"
+
+
 def _gemini_fallback_generate(messages, original_error=None):
     """original_error is the Groq exception that triggered this fallback.
     If Gemini ALSO fails, that original error must not be lost: the earlier
@@ -59,11 +80,20 @@ def _gemini_fallback_generate(messages, original_error=None):
     place. Debugging a batch of "ResourceExhausted: gemini-2.5-flash quota"
     errors was actively misleading when the real root cause was a Groq-side
     429/413 that never got logged anywhere."""
+    key = os.environ.get('GENAI_API_KEY', '').strip()
+    if not key:
+        # With no key, the Google library falls back to whatever Google login
+        # is on the machine and can retry for 10 minutes before failing.
+        # Fail at once with the real reason instead.
+        if original_error is not None:
+            raise RuntimeError(f"{describe_groq_error(original_error)} "
+                               "(No Gemini fallback: GENAI_API_KEY is not set.)") from original_error
+        raise RuntimeError("Gemini fallback needs GENAI_API_KEY in .env")
     try:
-        genai.configure(api_key=os.environ['GENAI_API_KEY'])
+        genai.configure(api_key=key)
         model = genai.GenerativeModel(FALLBACK_GEMINI_MODEL)
         prompt = "\n\n".join(f"[{m['role'].upper()}]\n{m['content']}" for m in messages)
-        response = model.generate_content(prompt)
+        response = model.generate_content(prompt, request_options={'timeout': GEMINI_TIMEOUT_SECONDS})
         return response.text
     except Exception as fallback_error:
         if original_error is not None:
@@ -241,8 +271,8 @@ def _with_retry(fn, max_retries=6, base_delay=4):
     for attempt in range(max_retries):
         try:
             return fn()
-        except RateLimitError:
-            if attempt == max_retries - 1:
+        except RateLimitError as e:
+            if attempt == max_retries - 1 or _is_daily_limit(e):
                 raise
             time.sleep(min(base_delay * (2 ** attempt), 60))
         except (APIConnectionError, APIStatusError):
@@ -288,13 +318,24 @@ def _extract_yes_no_maybe(text):
     return matches[-1] if matches else None
 
 
+def extract_answer(text):
+    """Option letter, or yes/no/maybe for PubMedQA-style questions. An
+    'Answer: yes' line wins; otherwise the letter extractor goes first."""
+    if not text:
+        return None
+    anchored = re.findall(r'Answer:?\W*(yes|no|maybe)\b', text, re.IGNORECASE)
+    if anchored:
+        return anchored[-1].lower()
+    return _extract_answer_letter(text) or _extract_yes_no_maybe(text)
+
+
 def majority_vote(responses):
     """Given {temperature: response_text} from Agent.temp_responses, tallies
     the extracted answer letters and returns the response text matching the
     most common one (ties broken by lowest temperature). With a single
     sample (the default), this is just that sample's text - real majority
     voting only kicks in when ENSEMBLE_TEMPERATURES has multiple values."""
-    letters = {temp: _extract_answer_letter(text) for temp, text in responses.items()}
+    letters = {temp: extract_answer(text) for temp, text in responses.items()}
     votes = [l for l in letters.values() if l]
     if not votes:
         return next(iter(responses.values()))
@@ -324,7 +365,7 @@ def consensus_confidence(texts):
     Returns None fields (not zeros) when no answer could be extracted at
     all, so callers/evaluation code can distinguish "no data" from "zero
     confidence" rather than silently treating them the same."""
-    letters = [_extract_answer_letter(t) for t in texts if t]
+    letters = [extract_answer(t) for t in texts if t]
     letters = [l for l in letters if l]
     n = len(letters)
     if n == 0:
@@ -343,7 +384,8 @@ def consensus_confidence(texts):
         normalized_entropy = 0.0
 
     return {
-        "confidence": vote_share,
+        # A single answer says nothing about agreement, so no confidence.
+        "confidence": vote_share if n > 1 else None,
         "entropy": normalized_entropy,
         "n": n,
         "votes": dict(counts),
@@ -388,6 +430,25 @@ def _normalize_llm_list_text(text):
     return text
 
 
+# Calls and tokens spent, for cost comparisons. main.py resets it per
+# question. Gemini fallback calls count as calls with unknown tokens.
+USAGE = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
+
+
+def reset_usage():
+    usage = dict(USAGE)
+    USAGE.update(calls=0, prompt_tokens=0, completion_tokens=0)
+    return usage
+
+
+def _count(response=None):
+    USAGE["calls"] += 1
+    usage = getattr(response, "usage", None)
+    if usage is not None:
+        USAGE["prompt_tokens"] += getattr(usage, "prompt_tokens", 0) or 0
+        USAGE["completion_tokens"] += getattr(usage, "completion_tokens", 0) or 0
+
+
 class Agent:
     def __init__(self, instruction, role, examplers=None, model_info=None, img_path=None):
         model_info = model_info or FAST_MODEL
@@ -423,6 +484,7 @@ class Agent:
                     responses += chunk.text + "\n"
                 return responses
 
+            _count()
             return _call_gemini_with_retry(_send, self.model_info)
 
         else:
@@ -441,8 +503,10 @@ class Agent:
                     **sampling,
                 ))
                 content = response.choices[0].message.content
+                _count(response)
             except (RateLimitError, APIConnectionError, APIStatusError) as e:
                 content = _gemini_fallback_generate(self.messages, original_error=e)
+                _count()
 
             self.messages.append({"role": "assistant", "content": content})
             return content
@@ -468,8 +532,10 @@ class Agent:
                         max_tokens=MAX_RESPONSE_TOKENS,
                     ))
                     responses[temperature] = response.choices[0].message.content
+                    _count(response)
                 except (RateLimitError, APIConnectionError, APIStatusError) as e:
                     responses[temperature] = _gemini_fallback_generate(self.messages, original_error=e)
+                    _count()
 
             return responses
 
@@ -483,6 +549,7 @@ class Agent:
                     responses += chunk.text + "\n"
                 return responses
 
+            _count()
             return _call_gemini_with_retry(_send, self.model_info)
 
 class Group:
@@ -686,14 +753,19 @@ def determine_difficulty(question, difficulty):
     
     medical_agent = Agent(instruction='You are a medical expert who conducts initial assessment and your job is to decide the difficulty/complexity of the medical query.', role='medical expert', model_info=FAST_MODEL)
     medical_agent.chat('You are a medical expert who conducts initial assessment and your job is to decide the difficulty/complexity of the medical query.')
-    response = medical_agent.chat(difficulty_prompt)
+    response = medical_agent.chat(difficulty_prompt + "\n\nEnd your reply with exactly one line: FINAL COMPLEXITY: basic|intermediate|advanced")
+    return parse_difficulty(response)
 
-    if 'basic' in response.lower() or '1)' in response.lower():
-        return 'basic'
-    elif 'intermediate' in response.lower() or '2)' in response.lower():
-        return 'intermediate'
-    elif 'advanced' in response.lower() or '3)' in response.lower():
-        return 'advanced'
+
+def parse_difficulty(response):
+    """Reads the 'FINAL COMPLEXITY:' verdict. Without it, takes the last level
+    named (the conclusion, not the restated menu). Falls back to
+    'intermediate' rather than None, so no question is left unrouted."""
+    marked = re.findall(r'final complexity:\W*(basic|intermediate|advanced)', response or "", re.IGNORECASE)
+    if marked:
+        return marked[-1].lower()
+    named = re.findall(r'\b(basic|intermediate|advanced)\b', (response or "").lower())
+    return named[-1] if named else 'intermediate'
 
 def process_basic_query(question, examplers, model, args, img_path=None):
     medical_agent = Agent(instruction='You are a helpful medical agent.', role='medical expert', model_info=model)
@@ -724,7 +796,7 @@ def process_basic_query(question, examplers, model, args, img_path=None):
     answer_text = majority_vote(_decision)
     confidence_info = consensus_confidence(list(_decision.values()))
     explanation = build_explanation(
-        answer=_extract_answer_letter(answer_text),
+        answer=extract_answer(answer_text),
         confidence_info=confidence_info,
         reasoning=answer_text,
         evidence=citations,
@@ -733,6 +805,35 @@ def process_basic_query(question, examplers, model, args, img_path=None):
         consensus_reached=True,
     )
     return {'majority': _decision, 'answer': answer_text, 'explanation': explanation}
+
+def process_self_consistency_query(question, model, args, img_path=None, samples=5, temperature=0.7):
+    """Baseline: one model answers the same question several times
+    independently and the majority answer wins. Same model and similar cost
+    as a small panel, but no specialists or debate, so it shows how much of
+    any gain comes from just asking more than once."""
+    samples = getattr(args, 'sc_samples', samples)
+    evidence_text, citations = get_rag_evidence_and_citations(question, getattr(args, 'use_rag', False))
+    prompt = (f"{evidence_text}\n\n" if evidence_text else "") + (
+        f"Question: {question}\n\nThink it through, then end with one line: "
+        "Answer: <option letter in parentheses, like (A), or yes/no/maybe>")
+    texts = []
+    for _ in range(samples):
+        agent = Agent(instruction='You are a careful medical expert.', role='medical expert', model_info=model)
+        texts.append(agent.chat(prompt, img_path=img_path, temperature=temperature))
+    info = consensus_confidence(texts)
+    winner = info["winner"]
+    answer_text = next((t for t in texts if extract_answer(t) == winner), texts[0])
+    if winner:
+        # The grader reads the last answer in the text; make it the winner.
+        answer_text = f"{answer_text}\n\nAnswer: " +(f"({winner})" if len(winner) == 1 else winner)
+    explanation = build_explanation(
+        answer=winner, confidence_info=info, reasoning=answer_text, evidence=citations,
+        attribution=[{"role": f"Sample {i}", "opinion": t, "agreed_with_final": extract_answer(t) == winner}
+                     for i, t in enumerate(texts, 1)],
+        complexity="self_consistency", consensus_reached=info["confidence"] == 1.0,
+    )
+    return {'majority': texts, 'answer': answer_text, 'explanation': explanation}
+
 
 def process_intermediate_query(question, examplers, model, args, img_path=None):
     cprint("[INFO] Step 1. Expert Recruitment", 'yellow', attrs=['blink'])
@@ -837,6 +938,18 @@ def process_intermediate_query(question, examplers, model, args, img_path=None):
 
     consensus = False
     interaction_history = f"Initial opinions:\n{initial_report}\n"
+    # Messages one expert sends another wait here until the recipient's next
+    # prompt, which they are put in front of (no extra LLM call). Before this,
+    # messages were logged but never reached the expert they were sent to.
+    inbox = {i: [] for i in range(num_agents)}
+
+    def with_inbox(i, prompt):
+        if not inbox[i]:
+            return prompt
+        received = "\n".join(inbox[i])
+        inbox[i].clear()
+        return f"Messages other experts sent you:\n{received}\n\n{prompt}"
+
     use_moderator_review = getattr(args, 'use_moderator_review', True)
 
     for n in range(1, num_rounds+1):
@@ -853,18 +966,21 @@ def process_intermediate_query(question, examplers, model, args, img_path=None):
             for idx, v in enumerate(medical_agents):
                 all_comments = "".join(f"{_k} -> Agent {idx+1}: {_v[f'Agent {idx+1}']}\n" for _k, _v in interaction_log[round_name][turn_name].items())
                 
-                participate = v.chat("Given the opinions from other medical experts in your team, please indicate whether you want to talk to any expert (yes/no)\n\nOpinions:\n{}".format(assessment if n == 1 else all_comments))
+                participate = v.chat(with_inbox(idx, "Given the opinions from other medical experts in your team, please indicate whether you want to talk to any expert (yes/no)\n\nOpinions:\n{}".format(assessment if n == 1 else all_comments)))
                 
                 if 'yes' in participate.lower().strip():                
                     chosen_expert = v.chat(f"Enter the number of the expert you want to talk to:\n{agent_list}\nFor example, if you want to talk with Agent 1. Pediatrician, return just 1. If you want to talk with more than one expert, please return 1,2 and don't return the reasons.")
                     
                     chosen_experts = [int(ce) for ce in chosen_expert.replace('.', ',').split(',') if ce.strip().isdigit()]
+                    chosen_experts = [ce for ce in dict.fromkeys(chosen_experts)
+                                      if 1 <= ce <= num_agents and ce != idx + 1]
 
                     for ce in chosen_experts:
                         specific_question = v.chat(f"Please remind your medical expertise and then leave your opinion to an expert you chose (Agent {ce}. {medical_agents[ce-1].role}). You should deliver your opinion once you are confident enough and in a way to convince other expert with a short reason.")
                         
                         print(f" Agent {idx+1} ({agent_emoji[idx]} {medical_agents[idx].role}) -> Agent {ce} ({agent_emoji[ce-1]} {medical_agents[ce-1].role}) : {specific_question}")
                         interaction_log[round_name][turn_name][f'Agent {idx+1}'][f'Agent {ce}'] = specific_question
+                        inbox[ce - 1].append(f"Agent {idx+1} ({medical_agents[idx].role}): {specific_question}")
                 
                     num_yes += 1
                 else:
@@ -885,7 +1001,7 @@ def process_intermediate_query(question, examplers, model, args, img_path=None):
         # on the way to that check, not that the round is skipped outright.
         tmp_final_answer = {}
         for i, agent in enumerate(medical_agents):
-            response = agent.chat(f"Now that you've interacted with other medical experts, remind your expertise and the comments from other experts and make your final answer to the given question:\n{question}\nAnswer: ")
+            response = agent.chat(with_inbox(i, f"Now that you've interacted with other medical experts, remind your expertise and the comments from other experts and make your final answer to the given question:\n{question}\nAnswer: "))
             tmp_final_answer[agent.role] = response
 
         round_answers[round_name] = tmp_final_answer
@@ -896,7 +1012,7 @@ def process_intermediate_query(question, examplers, model, args, img_path=None):
         # option letter, stop early instead of burning the remaining rounds.
         # The original code had no such check - it always ran either until
         # nobody wanted to keep debating or until num_rounds was exhausted.
-        extracted = [_extract_answer_letter(v) for v in tmp_final_answer.values()]
+        extracted = [extract_answer(v) for v in tmp_final_answer.values()]
         extracted = [e for e in extracted if e]
         consensus = bool(extracted) and len(set(extracted)) == 1 and len(extracted) == len(tmp_final_answer)
         if consensus:
@@ -988,12 +1104,12 @@ def process_intermediate_query(question, examplers, model, args, img_path=None):
         {
             "role": role,
             "opinion": opinion,
-            "agreed_with_final": (_extract_answer_letter(opinion) == winner_letter) if winner_letter else None,
+            "agreed_with_final": (extract_answer(opinion) == winner_letter) if winner_letter else None,
         }
         for role, opinion in tmp_final_answer.items()
     ]
     explanation = build_explanation(
-        answer=_extract_answer_letter(answer_text),
+        answer=extract_answer(answer_text),
         confidence_info=confidence_info,
         reasoning=answer_text,
         evidence=citations,
@@ -1101,12 +1217,12 @@ def process_advanced_query(question, model, args, img_path=None):
         {
             "role": tr["team"],
             "opinion": tr["report"],
-            "agreed_with_final": (_extract_answer_letter(tr["report"]) == winner_letter) if winner_letter else None,
+            "agreed_with_final": (extract_answer(tr["report"]) == winner_letter) if winner_letter else None,
         }
         for tr in team_reports
     ]
     explanation = build_explanation(
-        answer=_extract_answer_letter(answer_text),
+        answer=extract_answer(answer_text),
         confidence_info=confidence_info,
         reasoning=answer_text,
         evidence=citations,
