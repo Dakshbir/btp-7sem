@@ -7,7 +7,6 @@ Patient intake: audio or text -> transcript -> record -> patient confirmation.
 The confirmed record is saved as JSON. Connecting it to recommend.py is the
 integration step.
 
-Research prototype, not medical advice.
 """
 import argparse
 import json

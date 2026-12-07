@@ -8,7 +8,6 @@ same thing and writes the advice.
 
   python recommend.py "I get chest pain when I climb stairs"
 
-Research prototype, not medical advice.
 """
 import argparse
 import re
@@ -27,7 +26,6 @@ URGENCY_TEXT = {
 # Reasoning models need room to think before the structured reply.
 MAX_TOKENS = 2000
 CONDITION_THRESHOLD = 0.6
-DISCLAIMER = "This is a research prototype, not medical advice."
 
 
 def _prompt(complaint, valid_answers, evidence_text, peers=""):
@@ -115,7 +113,7 @@ def recommend(complaint, model, *, use_rag=True, triage="llm", max_specialists=4
         reasons.append("no clear agreement on the likely condition")
 
     if urgency is None:
-        spoken = f"I could not assess this. Please speak to a doctor. {DISCLAIMER}"
+        spoken = "I could not assess this. Please speak to a doctor."
     else:
         parts = [URGENCY_TEXT[urgency]]
         if condition:
@@ -124,7 +122,7 @@ def recommend(complaint, model, *, use_rag=True, triage="llm", max_specialists=4
             parts.append(advice)
         if reasons:
             parts.append("The assessment is uncertain, so please have a doctor check it.")
-        spoken = " ".join(parts + [DISCLAIMER])
+        spoken = " ".join(parts)
 
     explanation = build_explanation(
         answer=urgency,

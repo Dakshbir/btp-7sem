@@ -308,3 +308,11 @@ accuracy with a 95% interval, cost per question, expected calibration error befo
 recalibration (fitted and scored on different halves), and a paired McNemar test against the
 baseline. `self_consistency` asks the same model 5 times and takes the majority
 (`--sc_samples`), so the panel approaches can be compared at similar cost.
+
+## Specialists
+
+`specialists.py` holds 13 specialists: General Physician, Cardiologist, Endocrinologist and
+Clinical Pharmacist (the four in the proposal), plus Neurologist, Obstetrician-Gynaecologist,
+Pulmonologist, Gastroenterologist, Nephrologist, Dermatologist, Psychiatrist, Paediatrician and
+Orthopaedic Specialist. The router still consults at most `--max_specialists` (default 4) per case.
+`dataset/routing_cases.jsonl` has 60 draft cases labelled for all 13 (not yet reviewed).

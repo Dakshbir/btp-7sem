@@ -12,9 +12,9 @@
 {"id": "r012", "case": "My HbA1c has risen to 9.4 percent over the last six months.", "expected": ["endocrinology"], "reviewed": false}
 {"id": "r013", "case": "Can I take ibuprofen along with my blood thinner?", "expected": ["pharmacy"], "reviewed": false}
 {"id": "r014", "case": "I accidentally took a double dose of my sleeping tablet last night.", "expected": ["pharmacy"], "reviewed": false}
-{"id": "r015", "case": "Since starting a new antibiotic I have developed an itchy rash.", "expected": ["pharmacy"], "reviewed": false}
+{"id": "r015", "case": "Since starting a new antibiotic I have developed an itchy rash.", "expected": ["dermatology", "pharmacy"], "reviewed": false}
 {"id": "r016", "case": "What is the mechanism of action of proton pump inhibitors?", "expected": ["pharmacy"], "reviewed": false}
-{"id": "r017", "case": "Which medicines should be avoided during the first trimester of pregnancy?", "expected": ["pharmacy"], "reviewed": false}
+{"id": "r017", "case": "Which medicines should be avoided during the first trimester of pregnancy?", "expected": ["gynecology", "pharmacy"], "reviewed": false}
 {"id": "r018", "case": "My muscles ache badly since the doctor started me on a cholesterol medicine.", "expected": ["pharmacy"], "reviewed": false}
 {"id": "r019", "case": "A diabetic patient on insulin has chest pain and breathlessness.", "expected": ["cardiology", "endocrinology"], "reviewed": false}
 {"id": "r020", "case": "A man with atrial fibrillation on warfarin is prescribed a new antibiotic. What interaction matters?", "expected": ["cardiology", "pharmacy"], "reviewed": false}
@@ -26,15 +26,35 @@
 {"id": "r026", "case": "A young man with thyroid storm has a heart rate of 160.", "expected": ["cardiology", "endocrinology"], "reviewed": false}
 {"id": "r027", "case": "After long-term steroid tablets I stopped suddenly and now feel faint and weak.", "expected": ["endocrinology", "pharmacy"], "reviewed": false}
 {"id": "r028", "case": "I have had a runny nose, sore throat and mild fever for two days.", "expected": [], "reviewed": false}
-{"id": "r029", "case": "My lower back hurts after lifting a heavy box yesterday.", "expected": [], "reviewed": false}
-{"id": "r030", "case": "I have had loose stools and stomach cramps since eating outside.", "expected": [], "reviewed": false}
-{"id": "r031", "case": "A child has an itchy rash with small blisters spreading over the trunk.", "expected": [], "reviewed": false}
-{"id": "r032", "case": "I have a throbbing headache on one side with nausea, a few times a month.", "expected": [], "reviewed": false}
-{"id": "r033", "case": "My knee has been swollen and painful since I twisted it playing football.", "expected": [], "reviewed": false}
-{"id": "r034", "case": "I have had a dry cough for three weeks after a cold.", "expected": [], "reviewed": false}
+{"id": "r029", "case": "My lower back hurts after lifting a heavy box yesterday.", "expected": ["orthopedics"], "reviewed": false}
+{"id": "r030", "case": "I have had loose stools and stomach cramps since eating outside.", "expected": ["gastroenterology"], "reviewed": false}
+{"id": "r031", "case": "A child has an itchy rash with small blisters spreading over the trunk.", "expected": ["dermatology", "pediatrics"], "reviewed": false}
+{"id": "r032", "case": "I have a throbbing headache on one side with nausea, a few times a month.", "expected": ["neurology"], "reviewed": false}
+{"id": "r033", "case": "My knee has been swollen and painful since I twisted it playing football.", "expected": ["orthopedics"], "reviewed": false}
+{"id": "r034", "case": "I have had a dry cough for three weeks after a cold.", "expected": ["pulmonology"], "reviewed": false}
 {"id": "r035", "case": "My eyes are red, watery and itchy every spring.", "expected": [], "reviewed": false}
-{"id": "r036", "case": "I feel low, cannot sleep and have lost interest in things.", "expected": [], "reviewed": false}
-{"id": "r037", "case": "It burns when I pass urine and I need to go often.", "expected": [], "reviewed": false}
-{"id": "r038", "case": "A 20-year-old has drooping eyelids and double vision that worsen through the day.", "expected": [], "reviewed": false}
+{"id": "r036", "case": "I feel low, cannot sleep and have lost interest in things.", "expected": ["psychiatry"], "reviewed": false}
+{"id": "r037", "case": "It burns when I pass urine and I need to go often.", "expected": ["nephrology"], "reviewed": false}
+{"id": "r038", "case": "A 20-year-old has drooping eyelids and double vision that worsen through the day.", "expected": ["neurology"], "reviewed": false}
 {"id": "r039", "case": "My sugar dropped and I became sweaty and confused after my usual injection.", "expected": ["endocrinology", "pharmacy"], "reviewed": false}
 {"id": "r040", "case": "I get dizzy when standing since my water tablet was increased.", "expected": ["cardiology", "pharmacy"], "reviewed": false}
+{"id": "r041", "case": "Since this morning one side of my face droops and my speech is slurred.", "expected": ["neurology"], "reviewed": false}
+{"id": "r042", "case": "I had a fit for the first time and bit my tongue.", "expected": ["neurology"], "reviewed": false}
+{"id": "r043", "case": "My period is two weeks late and I have spotting with lower belly pain.", "expected": ["gynecology"], "reviewed": false}
+{"id": "r044", "case": "I am 30 weeks pregnant and have a bad headache and swollen face.", "expected": ["gynecology", "neurology"], "reviewed": false}
+{"id": "r045", "case": "I have heavy painful periods every month and feel tired all the time.", "expected": ["gynecology"], "reviewed": false}
+{"id": "r046", "case": "I have been coughing up blood and losing weight with night sweats.", "expected": ["pulmonology"], "reviewed": false}
+{"id": "r047", "case": "My asthma inhaler is not helping and I am wheezing badly.", "expected": ["pulmonology", "pharmacy"], "reviewed": false}
+{"id": "r048", "case": "My eyes and skin have turned yellow and my urine is dark.", "expected": ["gastroenterology"], "reviewed": false}
+{"id": "r049", "case": "I passed black sticky stools after taking painkillers for a week.", "expected": ["gastroenterology", "pharmacy"], "reviewed": false}
+{"id": "r050", "case": "My kidney function test showed high creatinine and my feet are swollen.", "expected": ["nephrology"], "reviewed": false}
+{"id": "r051", "case": "A diabetic man has protein in his urine and rising creatinine.", "expected": ["nephrology", "endocrinology"], "reviewed": false}
+{"id": "r052", "case": "I have red scaly patches on my elbows and knees that keep coming back.", "expected": ["dermatology"], "reviewed": false}
+{"id": "r053", "case": "A mole on my back has changed colour and started bleeding.", "expected": ["dermatology"], "reviewed": false}
+{"id": "r054", "case": "I get sudden attacks of fear with a racing heart and feel I am dying.", "expected": ["psychiatry", "cardiology"], "reviewed": false}
+{"id": "r055", "case": "I have been drinking heavily every day and cannot stop.", "expected": ["psychiatry", "gastroenterology"], "reviewed": false}
+{"id": "r056", "case": "My 8 month-old baby has had diarrhoea for two days and is not feeding.", "expected": ["pediatrics", "gastroenterology"], "reviewed": false}
+{"id": "r057", "case": "My 4 year-old daughter has high fever and a barking cough.", "expected": ["pediatrics", "pulmonology"], "reviewed": false}
+{"id": "r058", "case": "I fell on my outstretched hand and my wrist is swollen and deformed.", "expected": ["orthopedics"], "reviewed": false}
+{"id": "r059", "case": "My big toe joint suddenly became red, hot and extremely painful overnight.", "expected": ["orthopedics"], "reviewed": false}
+{"id": "r060", "case": "An elderly woman with osteoporosis on steroid tablets has new back pain.", "expected": ["orthopedics", "endocrinology", "pharmacy"], "reviewed": false}

@@ -55,7 +55,9 @@ def llm_triage(question, agent_factory=Agent):
         f"{instruction}\n\nCase:\n{question}\n\nSpecialists:\n{listing}\n\n"
         "Score how relevant each specialist is to this case from 0 (not needed) to 10 "
         "(essential). Reply with exactly one line per specialist, as 'name: score'.",
-        temperature=0.0,
+        # Reasoning models think before replying; with 12 specialists to score,
+        # the default cap can leave an empty reply and silent keyword fallback.
+        temperature=0.0, max_tokens=3000,
     ).replace("*", "")
 
     scores = keyword_triage(question)

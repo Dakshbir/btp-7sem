@@ -54,7 +54,6 @@ def collect(output_dir=OUTPUT_DIR):
 
 
 def render(st, output_dir=OUTPUT_DIR):
-    st.header("Evaluation results")
     st.write(
         "Accuracy on benchmark questions with known correct answers, measured offline. "
         "A single consultation cannot be scored this way: a patient's complaint has no answer key."

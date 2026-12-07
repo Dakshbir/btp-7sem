@@ -10,7 +10,6 @@ With --patient, a saved record is loaded first, this visit is added to it, and
 the result is saved back, so medicines and conditions from earlier visits are
 taken into account.
 
-Research prototype, not medical advice.
 """
 import argparse
 import json
