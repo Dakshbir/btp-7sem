@@ -49,7 +49,7 @@ TITLE = ("Adaptive Multi-Agent Digital Twin Framework for Speech-Enabled "
 SUPERVISOR = "Prof. M. P. S. Bhatia"
 TEAM = [["Name", "Roll No."], ["Swati Mittal", "2023UCS1637"], ["Siya Agarwal", "2023UCS1723"],
         ["Dakshbir Singh Kapoor", "2023UCS1714"]]
-DEPARTMENT = "[Department Name]"
+DEPARTMENT = "Computer Science Department"
 YEAR = "Academic Year 2026-2027"
 
 for _name in ("H1", "H2", "RptItalicBold"):
