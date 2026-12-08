@@ -47,8 +47,8 @@ OUT = "BTP_EndSem_Report.pdf"
 TITLE = ("Adaptive Multi-Agent Digital Twin Framework for Speech-Enabled "
          "Explainable Clinical Decision Support")
 SUPERVISOR = "Prof. M. P. S. Bhatia"
-TEAM = [["Name", "Roll No."], ["Swati", "[Roll No.]"], ["Siya", "[Roll No.]"],
-        ["Dakshbir", "[Roll No.]"]]
+TEAM = [["Name", "Roll No."], ["Swati Mittal", "2023UCS1637"], ["Siya Agarwal", "2023UCS1723"],
+        ["Dakshbir Singh Kapoor", "2023UCS1714"]]
 DEPARTMENT = "[Department Name]"
 YEAR = "Academic Year 2026-2027"
 
